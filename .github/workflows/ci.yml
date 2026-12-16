@@ -21,7 +21,7 @@ env:
 jobs:
   lint:
     name: fmt + clippy + doc
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_OSS_LINUX || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -74,7 +74,7 @@ jobs:
 
   # Builds with the oldest compiler declared in Cargo.toml `rust-version`. Skips when none is declared.
   msrv:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_OSS_LINUX || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -100,7 +100,7 @@ jobs:
 
   # Advisories, licenses, duplicate/banned crates. Configure in deny.toml.
   deny:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_OSS_LINUX || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -117,7 +117,7 @@ jobs:
   conclusion:
     if: ${{ !cancelled() }}
     needs: [lint, test, msrv, deny]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_OSS_LINUX || 'ubuntu-24.04' }}
     permissions: {}
     steps:
       - run: jq --exit-status 'all(.result == "success" or .result == "skipped")' <<< '${{ toJson(needs) }}'
